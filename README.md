@@ -89,8 +89,10 @@
 - 开关状态与真实全屏状态双向同步：用 Esc 或其他方式退出，开关会自动回位
 - 全屏是临时状态：重启应用后回到普通窗口
 
-### 8. 复制为 Markdown（选中即得）
-在消息内容里选中文本后按 `Ctrl+C`，剪贴板里得到的是**干净的 Markdown**：
+### 8. 复制为 Markdown（官方选区动作）
+在消息内容里选中文本后，官方选区胶囊里会出现 **「复制为 Markdown」**；也可按
+`Ctrl/⌘+Alt+M`（官方快捷键命令，可在「通用设置 → 快捷键」改键）。剪贴板里得到的是
+**干净的 Markdown**：
 - **公式（含 KaTeX）还原为 LaTeX 源码**：行内公式是 `$…$`、独立公式是 `$$…$$`；
   选区只碰到公式"一角"时也会自动按整个公式还原（与 KaTeX 官方 copy-tex 同策略）
   （直接粘贴到论文、笔记里就是可编辑的公式源码，不会再是一团乱码）
@@ -108,9 +110,9 @@
   整行，有序列表中段续接真实序号，嵌套列表不出现双项目符号，任务项 `[x]/[ ]`
   状态保留；只选中代码块顶部语言/复制按钮时交还系统原生复制
 - 只在消息区域生效；复制界面其它地方（如设置、输入框）保持系统默认行为
-- **与官方「引用文本」不冲突（v0.3.0 核对）**：官方引用是选中文字后出现的按钮，
-  把纯文本插入输入框；本功能只接管消息区内的 `copy` 事件（Ctrl+C）改写剪贴板，
-  不碰选区、不改 DOM、不注册官方选区交互，两者可同时使用
+- **走官方选区扩展点（v0.3.5 起）**：注册在官方 `conversation.chat.selection-actions`
+  次级动作里，与官方「引用文本」并排显示在同一个选区胶囊中；**不再拦截全局 `copy`**，
+  `Ctrl+C` / 右键复制保持官方纯文本行为。没有有效选区时动作静默让行，不清选区、不关胶囊
 - **底层全部使用开源标准件**：公式还原 = KaTeX 官方 `copy-tex` 的同源做法（读
   `annotation` 源码出口）；"标签→Markdown"映射 = MIT 许可的
   [turndown](https://github.com/mixmark-io/turndown) + 官方配套
@@ -126,10 +128,10 @@
   **双击标题栏**一键复位回自动布局
 
 ### 10. 快捷键（官方通用设置）
-- 通过官方 `ctx.shortcuts` 注册两条命令，自动出现在**设置 → 通用 → 快捷键**
-  （官方“编辑快捷键”入口）里：**隐藏输入框**、**隐藏上边栏**
-- 桌面端默认键位：Windows/Linux `Ctrl+Alt+I` / `Ctrl+Alt+T`，
-  macOS `⌘+Option+I` / `⌘+Option+T`；Web 端默认不绑定
+- 通过官方 `ctx.shortcuts` 注册三条命令，自动出现在**设置 → 通用 → 快捷键**
+  （官方“编辑快捷键”入口）里：**隐藏输入框**、**隐藏上边栏**、**复制选区为 Markdown**
+- 桌面端默认键位：Windows/Linux `Ctrl+Alt+I` / `Ctrl+Alt+T` / `Ctrl+Alt+M`，
+  macOS `⌘+Option+I` / `⌘+Option+T` / `⌘+Option+M`；Web 端默认不绑定
 - 在速查里可以直接录制、清除或恢复默认；如果默认键位被注册服务拒绝（与已注册
   命令冲突），插件会自动改为“未绑定”命令；若被固定操作占用，速查会标出冲突，
   仍可自行改键
@@ -142,7 +144,8 @@
 
 ## 安装
 
-前提：DeepSeek Harness 桌面端 0.2.2（官方 slots / theme / locale / sessions 接口验证通过）。
+前提：DeepSeek Harness 桌面端 0.3.0-rc.1（官方 slots / theme / locale / sessions /
+shortcuts / 选区交互接口验证通过）。DSH 0.2.2 用户请继续使用 0.3.4。
 
 **官方插件页**（设置 → 插件）的安装框里输入：
 
@@ -155,6 +158,8 @@
 ```sh
 dsh plugin --profile <profile> add dsh-happy-reader
 ```
+
+> 0.3.5 需要 DSH 0.3.0-rc.1 及以上；DSH 0.2.2 用户请显式安装 `dsh-happy-reader@0.3.4`。
 
 ## 卸载
 
@@ -169,11 +174,13 @@ dsh plugin --profile <profile> add dsh-happy-reader
 
 > 逐版本改动与 DSH 范围见 [CHANGELOG.md](CHANGELOG.md)；旧版本继续保留在 npm 与 GitHub tag 上。
 
-- **0.3.4**：DSH `0.2.2-rc.2` ≤ 版本 < `0.2.3`（`package.json.engines.dsh`）；插件管理器
-  会在安装/更新时拒绝旧 DSH，客户端挂载时也会再做一次版本闸门。
+- **0.3.5**：DSH `0.3.0-rc.1` ≤ 版本 < `0.4.0-0`（`package.json.engines.dsh`，官方
+  profile 启动预检负责；插件不再自写运行时版本闸门）。复制改走官方选区次级动作，
+  不拦截全局 `copy`。
+- **0.3.4**：DSH `0.2.2-rc.2` ≤ 版本 < `0.2.3`；0.2.2 用户继续使用该版本。
 - **0.3.3 / 0.3.2**：DSH 0.2.2-rc.1 / rc.2；**0.3.0 / 0.3.1**：DSH 0.2.2-rc.1。
 - 仍在旧 DSH 上的用户请显式安装对应旧版，例如
-  `dsh plugin --profile <profile> add dsh-happy-reader@0.3.3`；不要依赖 `latest` 自动升级。
+  `dsh plugin --profile <profile> add dsh-happy-reader@0.3.4`；不要依赖 `latest` 自动升级。
 - Windows + DSH 桌面端实机验证；macOS 已给面板与 Aa 加 `data-window-drag-exclude`
   基础兼容声明，但未实机验证；Linux 字体候选仍按 Windows 常用字体。
 - 依赖官方客户端界面结构，DSH 版本升级后需要跟随发布对应插件版本。

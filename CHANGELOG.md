@@ -1,15 +1,45 @@
 # 版本记录
 
-版本策略：插件版本与 DSH 客户端版本绑定。`package.json.engines.dsh` 是安装/更新时的
-硬门槛；客户端 `apply()` 里还有一次运行时闸门，手动 `file:///` 安装也会被拦住。
-旧的 DSH 用户继续装旧的插件版本，不追求“一个版本通吃”。
+版本策略：插件版本与 DSH 客户端版本绑定。`package.json.engines.dsh` 是唯一硬门槛：
+DSH 0.3 的 profile 启动预检会在客户端加载前禁用不满足范围的行。旧的 DSH 用户继续装
+旧的插件版本，不追求“一个版本通吃”。
 
 | 插件版本 | DSH 范围 | 状态 |
 |---|---|---|
-| 0.3.4 | `>=0.2.2-rc.2 <0.2.3` | 2026-11-12 已发布 |
+| 0.3.5 | `>=0.3.0-rc.1 <0.4.0-0` | 2026-12-12 已发布 |
+| 0.3.4 | `>=0.2.2-rc.2 <0.2.3` | 2026-11-12 已发布；0.2.2 用户继续使用 |
 | 0.3.3 / 0.3.2 | DSH 0.2.2-rc.1 / rc.2 | 已发布 |
 | 0.3.0 / 0.3.1 | DSH 0.2.2-rc.1 | 已发布 |
 | 0.2.0 – 0.2.7 | DSH 0.2.2 早期 | 已发布，保留 tag |
+
+## 0.3.5（2026-12-12 发布）
+
+- 适配 DSH 0.3.0-rc.1：`engines.dsh` 改为 `>=0.3.0-rc.1 <0.4.0-0`；0.2.2 用户保留 0.3.4。
+- 复制为 Markdown 改用官方选区交互：注册 `conversation.chat.selection-actions`
+  次级动作，与官方「引用文本」并排显示；**不再拦截全局 `copy`**。新增官方快捷键
+  `Ctrl/⌘+Alt+M`（`happyReader.copyMarkdown`）。
+- 移除自写运行时版本闸门；兼容性只由官方 `engines.dsh` / profile 预检负责。
+- 移除无槽位时直挂 `document.body` 的旧回退；0.3.0 的 slot 服务为必需。
+- `dsh.client.inject` 声明所用的官方包：ui-renderer / ui-layout / settings-general /
+  ui-conversation / ui-chat / message-quotes / locale / ui-theme / session-controller /
+  shortcuts。
+- 功能不变：隐藏输入区/上边栏、字号 10–40、字体、内容宽度、全屏、面板、设置行。
+- 性能/正确性：宽度变量改为与官方同一节点（`[data-conversation-content]`），修复范围宽度
+  可能被官方内联值覆盖；自动宽度上限对齐官方 880。滑杆拖动只改视觉、松手落盘；
+  宽度回显用 rAF 合并，列观察用 ResizeObserver 的 borderBoxSize，减少 offsetWidth 布局；
+  插件停用/扩展交还时恢复官方键与变量。
+- 二次复核：宽度漂移修复与滑杆共用 `applyWidthState` 一条路径（删除重复分支），
+  `refreshWidthTargets` 在刚应用过状态时跳过重复归位；停用时按“是否记下过官方原值”
+  还原，而不是只看 `widthExt`。
+- 第三轮独立复核：官方原值持久化到状态，冷启动后停用插件也能还原（不再落到 peg 值）；
+  修正 `adoptOfficialWidthOnStart` 里三处 `target.column`（默认参数下会抛错）；旧状态升级到
+  扩展态时也记原值；去掉 `watchedContentWidth` / `widthRowMin` / `entry.target` 冗余判断；
+  启动只应用一次宽度；真机确认行距仍按官方简写 token 生效（24px → 33.6px @1.4）。
+- 清理：复制边界优先官方 `data-text-interaction-source`；主题/字体缓存每次 apply 重置；
+  移除旧版单参 `setFontSize` / `fontSize` 快照分支；字体/样式写入去重，字体样式层初始
+  禁用避免启动闪变；移除过期功能编号与冗余回退。
+- 编号说明：此前的 0.3.5-md（Markdown 兼容）与 0.3.5-perf（性能）都是未发布、
+  未采用的本机实验；正式 0.3.5 是本次 DSH 0.3.0 官方接口迁移版。
 
 ## 0.3.4（2026-11-12 发布）
 
