@@ -159,7 +159,7 @@ theme / locale / sessions / shortcuts / 选区交互接口验证通过）。DSH 
 dsh plugin --profile <profile> add dsh-happy-reader
 ```
 
-> 0.3.6 需要 DSH 0.3.0-rc.1 及以上（含 0.4.0-alpha.1）；DSH 0.2.2 用户请显式安装 `dsh-happy-reader@0.3.4`。
+> 0.3.7 需要 DSH 0.3.0-rc.1 及以上（含 0.4.0-alpha.1）；DSH 0.2.2 用户请显式安装 `dsh-happy-reader@0.3.4`。
 > 以官方插件页 / `dsh plugin add` 安装后，Happy Reader 作为 profile bundle 出现在**官方插件列表**中，
 > 可随时停用或卸载。
 
@@ -176,9 +176,10 @@ dsh plugin --profile <profile> add dsh-happy-reader
 
 > 逐版本改动与 DSH 范围见 [CHANGELOG.md](CHANGELOG.md)；旧版本继续保留在 npm 与 GitHub tag 上。
 
-- **0.3.6**：DSH `0.3.0-rc.1` ≤ 版本 < `0.5.0-0`（`package.json.engines.dsh`，官方
-  profile 启动预检负责）。同一份客户端兼容 DSH 0.3.x 与 0.4.0-alpha.1+；复制仍走官方
-  选区次级动作，不拦截全局 `copy`。
+- **0.3.7**：DSH `0.3.0-rc.1` ≤ 版本 < `0.5.0-0`（`package.json.engines.dsh`，官方
+  profile 启动预检负责）。同一份客户端兼容 DSH 0.3.x 与 0.4.0-alpha.1+；修复 0.3.6“隐藏上边栏”
+  默认快捷键被官方 `browser.new` Web 键位冲突拖掉的问题；复制仍走官方选区次级动作，不拦截全局 `copy`。
+- **0.3.6**：同范围适配 DSH 0.4.0-alpha.1；存在“隐藏上边栏”默认快捷键丢失问题，请使用 0.3.7。
 - **0.3.5**：DSH `0.3.0-rc.1` ≤ 版本 < `0.4.0-0`（`package.json.engines.dsh`，官方
   profile 启动预检负责；插件不再自写运行时版本闸门）。复制改走官方选区次级动作，
   不拦截全局 `copy`。
