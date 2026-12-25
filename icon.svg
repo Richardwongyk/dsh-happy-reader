@@ -1,1 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Happy Reader"><rect x="4" y="6" width="56" height="52" rx="12" fill="#247bbf"/><path d="M17 20h16a6 6 0 0 1 6 6v20a6 6 0 0 0-6-6H17z" fill="#ffffff" opacity=".92"/><path d="M47 20H31a6 6 0 0 0-6 6v20a6 6 0 0 1 6-6h16z" fill="#ffffff" opacity=".55"/><path d="M22 27h8M22 33h8M36 27h6M36 33h6" stroke="#247bbf" stroke-width="2" stroke-linecap="round"/></svg>
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M17.5 11.4C14.2 10.1 10.6 10 7.5 11.1V25C10.6 24 14.2 24.2 17.5 25.6V11.4Z" fill="url(#hr-book-left)" />
+  <path d="M18.5 11.4C21.8 10.1 25.4 10 28.5 11.1V25C25.4 24 21.8 24.2 18.5 25.6V11.4Z" fill="url(#hr-book-right)" />
+  <path d="M10 14.8C11.7 14.6 13.3 14.7 14.8 15.3M10 17.8C11.7 17.6 13.3 17.7 14.8 18.3M10 20.8C11.3 20.7 12.5 20.8 13.7 21.2" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" />
+  <path d="M21.2 15.3C22.7 14.7 24.3 14.6 26 14.8M21.2 18.3C22.7 17.7 24.3 17.6 26 17.8M21.2 21.2C22.4 20.8 23.6 20.7 24.9 20.8" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity="0.9" />
+  <defs>
+    <linearGradient id="hr-book-left" x1="12.5" y1="10" x2="12.5" y2="25.6" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7AC2FF" />
+      <stop offset="1" stop-color="#4A65E8" />
+    </linearGradient>
+    <linearGradient id="hr-book-right" x1="23.5" y1="10" x2="23.5" y2="25.6" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A2D2FF" />
+      <stop offset="1" stop-color="#627BEF" />
+    </linearGradient>
+  </defs>
+</svg>

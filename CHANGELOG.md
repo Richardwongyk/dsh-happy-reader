@@ -6,11 +6,87 @@ DSH 0.3 的 profile 启动预检会在客户端加载前禁用不满足范围的
 
 | 插件版本 | DSH 范围 | 状态 |
 |---|---|---|
+| 0.3.6 | `>=0.3.0-rc.1 <0.5.0-0` | 2026-12-25 适配 DSH 0.4.0-alpha.1（已推送 GitHub / tag v0.3.6；未发布 npm） |
 | 0.3.5 | `>=0.3.0-rc.1 <0.4.0-0` | 2026-12-12 已发布 |
 | 0.3.4 | `>=0.2.2-rc.2 <0.2.3` | 2026-11-12 已发布；0.2.2 用户继续使用 |
 | 0.3.3 / 0.3.2 | DSH 0.2.2-rc.1 / rc.2 | 已发布 |
 | 0.3.0 / 0.3.1 | DSH 0.2.2-rc.1 | 已发布 |
 | 0.2.0 – 0.2.7 | DSH 0.2.2 早期 | 已发布，保留 tag |
+
+## 0.3.6（2026-12-24 适配 DSH 0.4.0-alpha.1）
+
+- `engines.dsh` 放宽为 `>=0.3.0-rc.1 <0.5.0-0`：同一份客户端兼容 DSH 0.3.0-rc.1+
+  与 0.4.0-alpha.1+（DSH 0.4 的 profile 预检要求显式范围，`<0.4.0-0` 会直接拒绝加载）。
+- 对照 0.4 升级指南逐项核对：插件没有使用 `remote.*` / `connection.authentication` /
+  `uiSession.sessionStatus` 等关联服务点键，没有 `ctx.on/once` 第三参布尔值，
+  也没有被移除的 `agentCarrier` / `parentAgentOptionsForDelegation` /
+  `agent/request-error` / `agent-tool-presentation` 等接口；`dsh.client.inject`
+  声明的 10 个官方包在 0.4.0-alpha.1 中全部存在。
+- 0.4.0-alpha.1 实测（隔离 Web profile，加载与桌面 profile 相同的行配置）：
+  `shell.overlay` / `settings.general.item` / `conversation.chat.selection-actions`
+  槽位与 `[data-conversation-content]`、`[data-composer-seat]`、
+  `[data-conversation-header-leading]`、`[data-chat-node-key]`、
+  `[data-text-interaction-source]`、`[data-width-handle]` 锚点均存在；
+  FAB/面板、选区「复制为 Markdown」及剪贴板内容、隐藏输入框、隐藏上边栏、
+  内容宽度、正文字号同步全部正常，控制台无插件告警。
+- 安装形态：通过官方 profile bundle（`dsh.bundle.patch` + `dsh.profile.bundles`
+  的本地 `link:` 依赖）安装，可在官方插件列表中显示与管理；不再手写 `file:` 行。
+- 按 0.4 API 文档彻底适配客户端接口（同一份代码继续兼容 0.3.x）：
+  - 宽度：`[data-conversation-content]` 优先取主 occurrence（跳过
+    `data-conversation-variant="embedded"`）；扩展宽度同时写
+    `--dsh-chat-content-width` 与 0.4 的 `--dsh-chat-content-width-resolved`
+    （composer 最大宽与停靠会话面板的 end-reserve/inset 都从后者推导），
+    所有清理路径（自动、回到官方范围、交还官方手柄、卸载）同步清两份。
+  - 全屏（按 0.4 桌面端真实全屏链路重写同步逻辑）：0.4 桌面端由 preload 把原生窗口全屏
+    镜像到 `html[data-fullscreen="true"]`（主进程 enter/leave-full-screen 经 IPC 发送），
+    Electron 44 下 requestFullscreen 走原生窗口全屏，fullscreenchange / fullscreenElement
+    可能不出现。现以 fullscreenElement 为主、`html[data-fullscreen="true"]` 为辅判定全屏，
+    监听 fullscreenchange + MutationObserver（观察 data-fullscreen）+ Fullscreen API
+    返回的 Promise（含只挂 .catch 的旧式 thenable）多路校正开关与补偿标记；0.4 的
+    ui-layout / dockkit / ui-primitives 据它收起标题条预留与浮层顶距（原生全屏已写时
+    不重复接管，退出/卸载只撤销自己写的）；侧栏收起判据改为 `[data-sidebar-collapsed]`
+    存在性；全屏态下 Esc 让给浏览器退出全屏；全屏目标态与真实态一致时不再调用
+    Fullscreen API（避免非全屏下 `exitFullscreen()` 的无谓拒绝告警）。针对 0.4 桌面端
+    罕见的“原生窗口已全屏但 DOM 无 fullscreenElement”（窗口失焦/隐藏时请求全屏，
+    `exitFullscreen()` 会以 Document not active 拒绝）：退出时先补一次 requestFullscreen
+    让 DOM 全屏对齐，再 exitFullscreen。
+  - 主题：以 `active.id|colorScheme` + `preference` 跟踪主题/明暗切换并作废排印 token
+    缓存（不使用 0.4 的 `revision`：它在字号/字体变化时也会递增，会无谓重扫全部样式表）。
+  - 选区动作：点击时先用官方 owner 的 `readText()` 判当前选区是否仍有效，无效静默让行；
+    按钮文案优先官方 slot locale 的 `t`，热重载空窗期回退本实例绑定。
+  - 设置行：`.dsrb-set-row:last-child` 不再自画底线——0.4 官方设置页在每条注册项的最后
+    一个 DOM 根上统一画分割线，避免双线；注册顺序 11.5 仍紧随官方 `font-size`（order 11）。
+  - 0.4 实测（真机页面的 Web 同源实例）：官方主题样式可被排印覆盖层读取（260 个
+    `data-plugin` 样式节点中命中），行距覆盖真实生效（消息段落 line-height 28.8px → 33.6px），
+    中英分设字体虚拟字族生效，宽度三变量（user/content/resolved）写入与清理一致，
+    复制、隐藏输入区/上边栏正常；sim 139、真引擎 38、jsdom 64 全绿。
+  - 真机 0.4.0-alpha.1 桌面端复核：插件页显示 Happy Reader（zh/en 元数据 + SVG 图标）、
+    设置页通用组三行字体项标题正常且无双重分割线；全屏开关进入/退出与 Esc 回位正常
+    （全屏中 frame padding-top 0px、侧栏标题条预留 40px、overlay 顶距 20px，退出后全部还原）；
+    面板、隐藏输入框/上边栏、宽度（含 resolved）与字号字体同步均生效，控制台无插件告警。
+  - 定稿复核（bug/性能/精简）：
+    - 修复滑杆从官方范围拖到扩展宽度后未持久化原官方宽度（重开/停用会还原成 peg 值）。
+    - 面板定位避让系统按钮条改用统一全屏判据（覆盖 0.4 桌面端仅 data-fullscreen 的原生全屏）。
+    - 设置页字体行自定义输入在失焦残留时由 render 自动复位。
+    - `writeState` 相同 JSON 不重复写 localStorage；`rememberOfficialWidthBeforeExt` 只在值变化时落盘。
+    - 自动宽度且面板关闭时 window resize 跳过宽度复核（省 DOM 查询与存储读写）；宽度监听 /
+      列观察器按需挂载，并补非浏览器环境的空实现兜底；已失去 fullscreenElement 时不再调用
+      `exitFullscreen()`。
+    - 统一 Esc 的编辑区/浮层判据与选区/公式辅助函数（公式判空更稳健），删除无用类名与冗余代码，
+      精简注释（`lib/client.js` 减少约 130 行）。sim 139（新增扩展宽度原值落盘、拖动 Aa 后 resize 位置断言）。
+  - 对照 0.4 官方文档复核（dsh-doc + client-modules / ui-slots / ui-renderer / ui-theme /
+    locale / shortcuts / settings-general / message-quotes / ui-layout / ui-conversation /
+    session-controller / host-plugin / plugin-details / artwork / v0.3.0-rc.1→v0.4.0-alpha.1 升级指南）：
+    - 修复拖动 Aa 后窗口 resize 会跳回旧位置/默认右下角（拖动结束未同步内存坐标）。
+    - 快捷键默认键位补齐 `web:macos` / `web:windows`（与 desktop 相同；`web:linux` 按官方
+      平台允许规则省略即不绑定），并核对 6 个 runtime:platform、resolve / modals / regions 契约。
+    - 图标按 artwork 规范重绘：36×36 透明、无底块/文本/样式/脚本，浅深底色均可读；
+      locale 中英文 `meta.description` 补充触发入口与路径（右下角 Aa、设置 → 通用设置 → 常规 /
+      Settings → General → Preferences、选区「复制为 Markdown」），符合 plugin-details 规范。
+    - 其余核对一致：模块清单/惰性加载、slots 注册与释放、locale register/bind 与 locale/change、
+      theme getTheme/theme/change/setFontSize/setFontFamily、selection-actions owner props、
+      settings.general.item order（0/10/11）、[data-conversation-variant] 与宽度变量、
+      sessions.list snapshot store；升级指南不涉及本插件使用的客户端接口。
 
 ## 0.3.5（2026-12-12 发布）
 

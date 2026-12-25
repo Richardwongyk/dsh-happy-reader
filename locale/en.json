@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Happy Reader",
-    "description": "Reading enhancements for DSH chat: hide the composer and title bar, tune body/code/terminal fonts and sizes, content width, line height, fullscreen, and copy messages as Markdown with formulas restored as LaTeX."
+    "description": "Reading enhancements for DSH chat: click the draggable Aa button at the bottom right to open the panel and hide the composer or title bar, toggle fullscreen (Esc to exit), and tune body font size (10–40px), line/letter spacing, content width (synced with the official handle), and fonts (split Chinese/Latin body fonts; code/terminal fonts follow official settings; installed fonts only). Chinese and Latin body fonts can also be set under Settings → General → Preferences. With chat text selected, click “Copy as Markdown” in the floating menu to copy the selection and formulas as Markdown (formulas restored as LaTeX)."
   }
 }
